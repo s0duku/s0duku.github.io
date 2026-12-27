@@ -1,0 +1,17 @@
+title: s0duku
+description: Notes on LLMs, representation engineering, and inference systems.
+url: "https://s0duku.github.io"
+baseurl: ""
+
+github_username: s0duku
+
+theme: minima
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+
+markdown: kramdown
+permalink: /posts/:year/:month/:day/:title/
+
+header_pages:
+  - about.md
