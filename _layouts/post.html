@@ -63,10 +63,12 @@ layout: default
       });
 
       tocBox.style.display = 'block';
-      // Collapse by default on mobile/narrow screens so it doesn't push content down
-      if (window.innerWidth < 1360) {
-        tocBox.open = false;
-      }
+      // Sync open/collapsed state cleanly on load and resize
+      const syncTocState = () => {
+        tocBox.open = window.innerWidth >= 1420;
+      };
+      syncTocState();
+      window.addEventListener('resize', syncTocState);
 
       // Highlight active heading on scroll
       const onScroll = () => {
