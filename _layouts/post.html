@@ -84,9 +84,61 @@ layout: default
     })();
   </script>
 
-  {%- if site.disqus.shortname -%}
-    {%- include disqus_comments.html -%}
-  {%- endif -%}
+  {%- assign share_url = page.url | absolute_url | url_encode -%}
+  {%- assign share_title = page.title | url_encode -%}
+  <div class="post-share-bar">
+    <span class="post-share-label">{% if page.lang == "zh" %}分享文章：{% else %}Share:{% endif %}</span>
+    <button type="button" class="post-share-btn" id="copy-link-btn">
+      {% if page.lang == "zh" %}复制链接{% else %}Copy Link{% endif %}
+    </button>
+    <a class="post-share-btn" target="_blank" rel="noopener noreferrer"
+       href="https://x.com/intent/tweet?text={{ share_title }}&url={{ share_url }}">
+      X / Twitter
+    </a>
+    <a class="post-share-btn" target="_blank" rel="noopener noreferrer"
+       href="https://news.ycombinator.com/submitlink?u={{ share_url }}&t={{ share_title }}">
+      Hacker News
+    </a>
+    <a class="post-share-btn" target="_blank" rel="noopener noreferrer"
+       href="https://www.reddit.com/submit?url={{ share_url }}&title={{ share_title }}">
+      Reddit
+    </a>
+  </div>
+
+  <script>
+    (function () {
+      const btn = document.getElementById('copy-link-btn');
+      if (!btn) return;
+      const orig = btn.textContent.trim();
+      const doneText = {% if page.lang == "zh" %}'已复制 ✓'{% else %}'Copied ✓'{% endif %};
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          btn.textContent = doneText;
+          setTimeout(() => { btn.textContent = orig; }, 1800);
+        } catch (e) {}
+      });
+    })();
+  </script>
+
+  <section class="post-comments" aria-label="Comments">
+    <script src="https://giscus.app/client.js"
+            data-repo="s0duku/s0duku.github.io"
+            data-repo-id="R_kgDOWjfSdQ"
+            data-category="Announcements"
+            data-category-id="DIC_kwDOWjfSdc4DOjOu"
+            data-mapping="title"
+            data-strict="0"
+            data-reactions-enabled="1"
+            data-emit-metadata="0"
+            data-input-position="top"
+            data-theme="light"
+            data-lang="{% if page.lang == 'zh' %}zh-CN{% else %}en{% endif %}"
+            data-loading="lazy"
+            crossorigin="anonymous"
+            async>
+    </script>
+  </section>
 
   <a class="u-url" href="{{ page.url | relative_url }}" hidden></a>
 </article>
