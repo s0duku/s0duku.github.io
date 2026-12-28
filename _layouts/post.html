@@ -15,17 +15,44 @@ layout: default
       {%- endif -%}
     </p>
 
-    {%- if page.alt_lang_url -%}
-    <nav class="lang-switch-bar" aria-label="Language switch">
-      {%- if page.lang == "zh" -%}
-        <a class="lang-switch-btn" href="{{ page.alt_lang_url | relative_url }}">English</a>
-        <span class="lang-switch-btn active">中文</span>
+    {%- assign share_url = page.url | absolute_url | url_encode -%}
+    {%- assign share_title = page.title | url_encode -%}
+    <div class="post-top-toolbar">
+      {%- if page.alt_lang_url -%}
+      <nav class="lang-switch-bar" aria-label="Language switch">
+        {%- if page.lang == "zh" -%}
+          <a class="lang-switch-btn" href="{{ page.alt_lang_url | relative_url }}">English</a>
+          <span class="lang-switch-btn active">中文</span>
+        {%- else -%}
+          <span class="lang-switch-btn active">English</span>
+          <a class="lang-switch-btn" href="{{ page.alt_lang_url | relative_url }}">中文</a>
+        {%- endif -%}
+      </nav>
       {%- else -%}
-        <span class="lang-switch-btn active">English</span>
-        <a class="lang-switch-btn" href="{{ page.alt_lang_url | relative_url }}">中文</a>
+      <span></span>
       {%- endif -%}
-    </nav>
-    {%- endif -%}
+
+      <div class="post-top-actions">
+        <button type="button" class="post-share-btn js-open-comments">
+          💬 {% if page.lang == "zh" %}点赞 / 评论{% else %}Like &amp; Discuss{% endif %}
+        </button>
+        <button type="button" class="post-share-btn js-copy-link">
+          {% if page.lang == "zh" %}复制链接{% else %}Copy Link{% endif %}
+        </button>
+        <a class="post-share-btn" target="_blank" rel="noopener noreferrer"
+           href="https://x.com/intent/tweet?text={{ share_title }}&url={{ share_url }}">
+          X
+        </a>
+        <a class="post-share-btn" target="_blank" rel="noopener noreferrer"
+           href="https://news.ycombinator.com/submitlink?u={{ share_url }}&t={{ share_title }}">
+          HN
+        </a>
+        <a class="post-share-btn" target="_blank" rel="noopener noreferrer"
+           href="https://www.reddit.com/submit?url={{ share_url }}&title={{ share_title }}">
+          Reddit
+        </a>
+      </div>
+    </div>
   </header>
 
   <details id="post-toc" class="post-toc-box" open style="display:none;">
@@ -84,11 +111,9 @@ layout: default
     })();
   </script>
 
-  {%- assign share_url = page.url | absolute_url | url_encode -%}
-  {%- assign share_title = page.title | url_encode -%}
   <div class="post-share-bar">
     <span class="post-share-label">{% if page.lang == "zh" %}分享文章：{% else %}Share:{% endif %}</span>
-    <button type="button" class="post-share-btn" id="copy-link-btn">
+    <button type="button" class="post-share-btn js-copy-link">
       {% if page.lang == "zh" %}复制链接{% else %}Copy Link{% endif %}
     </button>
     <a class="post-share-btn" target="_blank" rel="noopener noreferrer"
@@ -103,13 +128,13 @@ layout: default
        href="https://www.reddit.com/submit?url={{ share_url }}&title={{ share_title }}">
       Reddit
     </a>
-    <button type="button" class="post-share-btn" id="open-comments-bottom-btn">
+    <button type="button" class="post-share-btn js-open-comments">
       💬 {% if page.lang == "zh" %}评论与点赞{% else %}Comments &amp; Reactions{% endif %}
     </button>
   </div>
 
   <!-- Floating left button + slide-out comments drawer -->
-  <button type="button" class="comments-fab" id="comments-fab" aria-label="Open comments">
+  <button type="button" class="comments-fab js-open-comments" id="comments-fab" aria-label="Open comments">
     <span>💬</span>
     <span>{% if page.lang == "zh" %}评论 / 点赞{% else %}Discuss{% endif %}</span>
   </button>
@@ -140,10 +165,9 @@ layout: default
 
   <script>
     (function () {
-      const btn = document.getElementById('copy-link-btn');
-      if (btn) {
+      const doneText = {% if page.lang == "zh" %}'已复制 ✓'{% else %}'Copied ✓'{% endif %};
+      document.querySelectorAll('.js-copy-link').forEach((btn) => {
         const orig = btn.textContent.trim();
-        const doneText = {% if page.lang == "zh" %}'已复制 ✓'{% else %}'Copied ✓'{% endif %};
         btn.addEventListener('click', async () => {
           try {
             await navigator.clipboard.writeText(window.location.href);
@@ -151,10 +175,8 @@ layout: default
             setTimeout(() => { btn.textContent = orig; }, 1800);
           } catch (e) {}
         });
-      }
+      });
 
-      const fab = document.getElementById('comments-fab');
-      const bottomBtn = document.getElementById('open-comments-bottom-btn');
       const drawer = document.getElementById('comments-drawer');
       const backdrop = document.getElementById('comments-backdrop');
       const closeBtn = document.getElementById('comments-close');
@@ -169,8 +191,9 @@ layout: default
         backdrop.classList.remove('open');
       };
 
-      if (fab) fab.addEventListener('click', openDrawer);
-      if (bottomBtn) bottomBtn.addEventListener('click', openDrawer);
+      document.querySelectorAll('.js-open-comments').forEach((el) => {
+        el.addEventListener('click', openDrawer);
+      });
       if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
       backdrop.addEventListener('click', closeDrawer);
       document.addEventListener('keydown', (e) => {

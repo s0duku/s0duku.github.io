@@ -6,6 +6,19 @@ series: "Own Your Model"
 categories: [own-your-model, llm, mechanistic-interpretability, steering]
 lang: en
 alt_lang_url: /posts/2026/12/28/own-your-model-01-guardrails/zh/
+sections:
+  - id: the-asymmetry-of-guardrails
+    title: "The Asymmetry of Guardrails"
+  - id: why-llms-are-not-complete-black-boxes-the-residual-stream
+    title: "Why LLMs Are Not Complete Black Boxes: The Residual Stream"
+  - id: activations-points-manifolds-semantics-directions
+    title: "Activations Points, Manifolds, Semantics, Directions"
+  - id: dissecting-existing-guardrail-removal-methods-through-residual-geometry
+    title: "Dissecting Existing Guardrail-Removal Methods Through Residual Geometry"
+  - id: designing-an-effective-and-feasible-intervention-operator
+    title: "Designing an Effective and Feasible Intervention Operator"
+  - id: conclusion
+    title: "Conclusion"
 ---
 
 > **Open-Source Plugin**: **COMPASS**, a lightweight, multi-architecture, zero-weight-modification intervention operator plugin built from the derivations in this post, is open-sourced at [github.com/s0duku/compass](https://github.com/s0duku/compass) (prebuilt adapter weights: [huggingface.co/s0duku/compass-adapters](https://huggingface.co/s0duku/compass-adapters)).

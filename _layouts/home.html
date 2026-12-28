@@ -1,0 +1,50 @@
+---
+layout: default
+---
+
+<div class="home">
+  {%- if page.title -%}
+    <h1 class="page-heading">{{ page.title }}</h1>
+  {%- endif -%}
+
+  {{ content }}
+
+  {%- if site.posts.size > 0 -%}
+    <h2 class="post-list-heading">{{ page.list_title | default: "Posts" }}</h2>
+    <ul class="home-post-list">
+      {%- for post in site.posts -%}
+      <li class="home-post-item">
+        {%- assign date_format = site.minima.date_format | default: "%b %-d, %Y" -%}
+        <div class="home-post-meta-row">
+          <span>{{ post.date | date: date_format }}</span>
+          {%- if post.series -%}
+            <span class="home-series-badge">{{ post.series }}</span>
+          {%- endif -%}
+          {%- if post.alt_lang_url -%}
+            <a class="home-lang-badge" href="{{ post.alt_lang_url | relative_url }}">
+              {% if post.lang == "zh" %}English{% else %}中文版{% endif %}
+            </a>
+          {%- endif -%}
+        </div>
+
+        <h3 class="home-post-title">
+          <a href="{{ post.url | relative_url }}">
+            {{ post.title | escape }}
+          </a>
+        </h3>
+
+        {%- if post.sections -%}
+        <details class="home-post-toc" open>
+          <summary>Contents ({{ post.sections.size }} sections)</summary>
+          <ol>
+            {%- for sec in post.sections -%}
+              <li><a href="{{ post.url | relative_url }}#{{ sec.id }}">{{ sec.title }}</a></li>
+            {%- endfor -%}
+          </ol>
+        </details>
+        {%- endif -%}
+      </li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+</div>
