@@ -1,0 +1,80 @@
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {%- seo -%}
+  <link rel="stylesheet" href="{{ "/assets/main.css" | relative_url }}">
+  {%- feed_meta -%}
+  {%- if jekyll.environment == 'production' and site.google_analytics -%}
+    {%- include google-analytics.html -%}
+  {%- endif -%}
+
+  <!-- MathJax 3 for LaTeX rendering (supports kramdown \(...\) / \[...\] and $ / $$) -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)'], ['$', '$']],
+        displayMath: [['\\[', '\\]'], ['$$', '$$']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    /* Wider readable column for technical posts & tables */
+    .wrapper {
+      max-width: 880px;
+    }
+    /* Language toggle pill */
+    .lang-switch-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin: 8px 0 18px 0;
+      padding: 4px;
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      line-height: 1;
+    }
+    .lang-switch-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      text-decoration: none !important;
+      color: #4b5563 !important;
+      font-weight: 500;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .lang-switch-btn:hover {
+      background: #e5e7eb;
+      color: #111827 !important;
+    }
+    .lang-switch-btn.active {
+      background: #111827;
+      color: #ffffff !important;
+      pointer-events: none;
+    }
+    /* Clean scrollable tables & figures */
+    .post-content table {
+      display: block;
+      overflow-x: auto;
+      white-space: nowrap;
+      font-size: 0.88rem;
+    }
+    .post-content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+    }
+    .post-content mjx-container[display="true"] {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+    }
+  </style>
+</head>
