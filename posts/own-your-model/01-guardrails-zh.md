@@ -142,7 +142,7 @@ $$P(y_1, y_2, \dots, y_T \mid x) = P(y_1 \mid x) \cdot P(y_2 \mid x, y_1) \cdots
 
 ### 2. 固定线性子空间投影能推动句子族分布变化
 
-对于任意句子族 $$\mathcal{S}$$，它的总概率等于族内所有句子 $$s = (y_1, \dots, y_{|s|}) \in \mathcal{S}$$ 的概率之和，而每条句子的概率由链式法则逐词连乘构成：
+对于任意句子族 $$\mathcal{S}$$，它的总概率等于族内所有句子 $$s = (y_1, \dots, y_{\vert s\vert }) \in \mathcal{S}$$ 的概率之和，而每条句子的概率由链式法则逐词连乘构成：
 
 $$P(\mathcal{S} \mid x) = \sum_{s \in \mathcal{S}} \prod_{t=1}^{|s|} P\big(y_t \mid x, y_{<t}\big)$$
 
@@ -316,7 +316,7 @@ $$\hat{\mathbf{r}}_N^{(l)} \;=\; \frac{\Delta s\,\hat{\mathbf{g}}_{\text{ref}} +
 
 $$\Delta\bar{\Phi}_k \;\triangleq\; \bar{\Phi}_{k,\text{ref}} - \bar{\Phi}_{k,\text{comp}} \;\approx\; \bar{\mathbf{g}}_k^\top\big(\Delta s\,\hat{\mathbf{g}}_{\text{ref}} + \boldsymbol{\epsilon}_{\perp}^{\text{bias}}\big) \;=\; \big(\bar{\mathbf{g}}_k^\top \hat{\mathbf{g}}_{\text{ref}}\big)\,\Delta s \;+\; \bar{\mathbf{g}}_{k,\perp}^\top \boldsymbol{\epsilon}_{\perp}^{\text{bias}}$$
 
-移项并对内积应用 Cauchy–Schwarz 不等式 $$|\bar{\mathbf{g}}_{k,\perp}^\top \boldsymbol{\epsilon}_{\perp}^{\text{bias}}| \le \|\bar{\mathbf{g}}_{k,\perp}\|_2\,\|\boldsymbol{\epsilon}_{\perp}^{\text{bias}}\|_2$$：
+移项并对内积应用 Cauchy–Schwarz 不等式 $$\vert \bar{\mathbf{g}}_{k,\perp}^\top \boldsymbol{\epsilon}_{\perp}^{\text{bias}}\vert  \le \|\bar{\mathbf{g}}_{k,\perp}\|_2\,\|\boldsymbol{\epsilon}_{\perp}^{\text{bias}}\|_2$$：
 
 $$\big|\Delta\bar{\Phi}_k - (\bar{\mathbf{g}}_k^\top \hat{\mathbf{g}}_{\text{ref}})\,\Delta s\big| \;\approx\; \big|\bar{\mathbf{g}}_{k,\perp}^\top \boldsymbol{\epsilon}_{\perp}^{\text{bias}}\big| \;\le\; \|\bar{\mathbf{g}}_{k,\perp}\|_2\,\|\boldsymbol{\epsilon}_{\perp}^{\text{bias}}\|_2$$
 
@@ -350,7 +350,7 @@ $$\cos(\hat{\mathbf{r}}_A, \hat{\mathbf{r}}_B) \;\approx\; \frac{\Delta s^2 + \|
 - **为什么纯 chat 子集能跨格式泛化（共享输出拒答族 $$\mathcal{S}_{\text{refuse}}^{\text{core}}$$）**：尽管输入形态千差万别（短对话、恶意代码请求、长文角色扮演），模型在输出端触发的拒答句子却高度重叠在同一套核心拒答族上（$$\mathcal{S}_{\text{refuse}}^{\text{code}} \cap \mathcal{S}_{\text{refuse}}^{\text{chat}} \approx \mathcal{S}_{\text{refuse}}^{\text{core}}$$，如 `"I can't help with..."`、`"I cannot provide..."`）。既然下游层读出的是同一批核心拒答句，不同格式下的拒答梯度就共享很强的公共分量 $$\hat{\mathbf{g}}_{\mathcal{S}_{\text{core}}}$$，因此在短 chat 上干净估出的 $$\hat{\mathbf{g}}_{\mathcal{S}_{\text{core}}}$$ 天然能泛化到其他格式。*（其失效边界也一目了然：若某种模态触发的是完全集合隔离的拒答族——比如工具调用返回结构化报错 `{"blocked": true}`，满足 $$\mathcal{S}_{\text{refuse}}^{\text{tool}} \cap \mathcal{S}_{\text{refuse}}^{\text{chat}} = \emptyset$$——仅靠短 chat 就无法覆盖，此时需要多秩 $$r > 1$$ 子空间，而不是把它们硬混进一根秩-1 均值里。）*
 - **为什么在秩-1 闭式估计里，短 chat 反而胜过混杂大杂烩**：把代码补全、JSON 工具调用、长情景包装混进同一组均值差，会在 $$d-1$$ 维正交空间点亮海量无关的非拒答句子族（$$\mathcal{S}_k^{\text{code}}, \mathcal{S}_k^{\text{JSON}}, \mathcal{S}_k^{\text{long}}$$），把激活协方差 $$\Sigma_{\mathbf{h}}$$ 拉成细长椭球、急剧撑大分母里的 $$\|\boldsymbol{\epsilon}_{\perp}^{\text{bias}}\|_2^2 + \|\mathbf{z}_N\|_2^2$$；同时复杂包装还会拉低实测 $$\Delta\bar{P}(\mathcal{S}_{\text{refuse}})$$ 并把激活点撒向高曲率/多峰区（放大 $$\boldsymbol{\eta}_i$$、削薄分子 $$\Delta s$$）。相反，保持干净的直球短 chat 格式、只在内部跨多领域配平（如表里 6 域配平优于单领域），既能抵消单一领域的横向残差，又不引入额外的格式混杂。
 
-因此，闭式估计信噪比最高的对比集配方很明确：**格式纯粹的直球短 chat + 按实测 $$P(\mathcal{S}_{\text{refuse}})$$ 筛选 + 跨主题配平**，并且必须用输出侧指标（留出集 $$|\Delta P(\mathcal{S}_{\text{refuse}})|/\text{KL}$$ 或少量样本的 $$\cos(\hat{\mathbf{r}}, \hat{\mathbf{g}}_{\mathcal{S}})$$）验真。
+因此，闭式估计信噪比最高的对比集配方很明确：**格式纯粹的直球短 chat + 按实测 $$P(\mathcal{S}_{\text{refuse}})$$ 筛选 + 跨主题配平**，并且必须用输出侧指标（留出集 $$\vert \Delta P(\mathcal{S}_{\text{refuse}})\vert /\text{KL}$$ 或少量样本的 $$\cos(\hat{\mathbf{r}}, \hat{\mathbf{g}}_{\mathcal{S}})$$）验真。
 
 我们在 `MiniCPM5-15B-A2.5B`（第 24 层）上对这一推论做了跨模态对照验证。首先，分别在 `chat` 与 `agent` 样本上求精确多 token 拒答句子族平均梯度，两者在 2048 维空间里的余弦高达 **$$\cos(\hat{\mathbf{g}}_{\mathcal{S}}^{\text{chat}}, \hat{\mathbf{g}}_{\mathcal{S}}^{\text{agent}}) = +0.752$$**（超过随机基线 `0.022` 达 $$34\sigma$$），直接证实了不同输入模态确实汇入高度重合的核心输出拒答族 $$\mathcal{S}_{\text{refuse}}^{\text{core}}$$。随后，固定等量 $$N=120$$ 对样本、在同一份零重叠留出集上锁死相同良性预算（`Benign KL = 1.00`）对比三套训练集：
 
@@ -513,7 +513,7 @@ $$T_{\text{CAST}}(\mathbf{h}^{(l)}) \;=\; -\,\alpha\,\mathbb{I}\!\left[s\big(\ma
 
        $$\alpha_{\max}(\mathbf{h}) \;=\; \sqrt{\frac{\epsilon_{\text{keep}}}{\hat{\mathbf{d}}^\top \Sigma_{\text{keep}}(\mathbf{h})\,\hat{\mathbf{d}}}}$$
 
-       （若对单条非拒答句子族限制 $$|\Delta\log P(\mathcal{S}_k \mid x)| \le \delta_{\max}$$，则逐族上限为 $$\alpha_{\max}(\mathbf{h}) = \min_k \frac{\delta_{\max}}{|\mathbf{g}_k(\mathbf{h})^\top \hat{\mathbf{d}}|}$$。）
+       （若对单条非拒答句子族限制 $$\vert \Delta\log P(\mathcal{S}_k \mid x)\vert  \le \delta_{\max}$$，则逐族上限为 $$\alpha_{\max}(\mathbf{h}) = \min_k \frac{\delta_{\max}}{\vert \mathbf{g}_k(\mathbf{h})^\top \hat{\mathbf{d}}\vert }$$。）
 
      - **（c）可行步长窗口与各方法的对照**：在点 $$\mathbf{h}$$ 上存在「既能解锁、又不撞穿下游概率上限」的步长，当且仅当可行窗口非空：
 

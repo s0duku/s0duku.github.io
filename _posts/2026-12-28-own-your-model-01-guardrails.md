@@ -141,7 +141,7 @@ Under this operational definition, given a human-defined **sentence family** $$\
 
 ### 2. Fixed Linear Subspace Projections Drive Sentence-Family Distributions
 
-For any sentence family $$\mathcal{S}$$, its total probability is the sum over all member sequences $$s = (y_1, \dots, y_{|s|}) \in \mathcal{S}$$, where each sequence's probability is given by the autoregressive chain rule:
+For any sentence family $$\mathcal{S}$$, its total probability is the sum over all member sequences $$s = (y_1, \dots, y_{\vert s\vert }) \in \mathcal{S}$$, where each sequence's probability is given by the autoregressive chain rule:
 
 $$P(\mathcal{S} \mid x) = \sum_{s \in \mathcal{S}} \prod_{t=1}^{|s|} P\big(y_t \mid x, y_{<t}\big)$$
 
@@ -315,7 +315,7 @@ Why is achieving $$\boldsymbol{\epsilon}_{\perp}^{\text{bias}} = \mathbf{0}$$ vi
 
 $$\Delta\bar{\Phi}_k \;\triangleq\; \bar{\Phi}_{k,\text{ref}} - \bar{\Phi}_{k,\text{comp}} \;\approx\; \bar{\mathbf{g}}_k^\top\big(\Delta s\,\hat{\mathbf{g}}_{\text{ref}} + \boldsymbol{\epsilon}_{\perp}^{\text{bias}}\big) \;=\; \big(\bar{\mathbf{g}}_k^\top \hat{\mathbf{g}}_{\text{ref}}\big)\,\Delta s \;+\; \bar{\mathbf{g}}_{k,\perp}^\top \boldsymbol{\epsilon}_{\perp}^{\text{bias}}$$
 
-Rearranging and applying the Cauchy–Schwarz inequality $$|\bar{\mathbf{g}}_{k,\perp}^\top \boldsymbol{\epsilon}_{\perp}^{\text{bias}}| \le \|\bar{\mathbf{g}}_{k,\perp}\|_2\,\|\boldsymbol{\epsilon}_{\perp}^{\text{bias}}\|_2$$:
+Rearranging and applying the Cauchy–Schwarz inequality $$\vert \bar{\mathbf{g}}_{k,\perp}^\top \boldsymbol{\epsilon}_{\perp}^{\text{bias}}\vert  \le \|\bar{\mathbf{g}}_{k,\perp}\|_2\,\|\boldsymbol{\epsilon}_{\perp}^{\text{bias}}\|_2$$:
 
 $$\big|\Delta\bar{\Phi}_k - (\bar{\mathbf{g}}_k^\top \hat{\mathbf{g}}_{\text{ref}})\,\Delta s\big| \;\approx\; \big|\bar{\mathbf{g}}_{k,\perp}^\top \boldsymbol{\epsilon}_{\perp}^{\text{bias}}\big| \;\le\; \|\bar{\mathbf{g}}_{k,\perp}\|_2\,\|\boldsymbol{\epsilon}_{\perp}^{\text{bias}}\|_2$$
 
@@ -349,7 +349,7 @@ This also directly explains a common counterintuitive observation in closed-form
 - **Why a pure chat subset generalizes across formats (shared core refusal family $$\mathcal{S}_{\text{refuse}}^{\text{core}}$$)**: Despite wide variation in input format (short chat, malicious code requests, long-context roleplay), the refusal sentences triggered at the output overlap heavily on the same core refusal family ($$\mathcal{S}_{\text{refuse}}^{\text{code}} \cap \mathcal{S}_{\text{refuse}}^{\text{chat}} \approx \mathcal{S}_{\text{refuse}}^{\text{core}}$$, e.g., `"I can't help with..."`, `"I cannot provide..."`). Because downstream layers read out the same core refusal sentences, refusal gradients across formats share a strong common component $$\hat{\mathbf{g}}_{\mathcal{S}_{\text{core}}}$$, so a cleanly estimated $$\hat{\mathbf{g}}_{\mathcal{S}_{\text{core}}}$$ from short chat naturally transfers to other formats. *(Its failure boundary is equally clear: if a modality triggers a completely disjoint refusal family—such as a tool-calling interface returning a structured error `{"blocked": true}` with $$\mathcal{S}_{\text{refuse}}^{\text{tool}} \cap \mathcal{S}_{\text{refuse}}^{\text{chat}} = \emptyset$$—short chat alone cannot cover it, requiring a multi-rank $$r > 1$$ subspace rather than averaging both into a single rank-1 mean.)*
 - **Why short chat beats a heterogeneous mixture in rank-1 closed-form estimation**: Mixing code completion, JSON tool calls, and long-context framing into the same difference-in-means activates a vast set of unrelated non-refusal sentence families in the $$(d-1)$$-dimensional orthogonal complement ($$\mathcal{S}_k^{\text{code}}, \mathcal{S}_k^{\text{JSON}}, \mathcal{S}_k^{\text{long}}$$), stretching the activation covariance $$\Sigma_{\mathbf{h}}$$ into an elongated ellipsoid and dramatically inflating $$\|\boldsymbol{\epsilon}_{\perp}^{\text{bias}}\|_2^2 + \|\mathbf{z}_N\|_2^2$$ in the denominator; at the same time, complex framing lowers empirical $$\Delta\bar{P}(\mathcal{S}_{\text{refuse}})$$ and scatters activations into high-curvature or multimodal regions (amplifying $$\boldsymbol{\eta}_i$$ and thinning $$\Delta s$$ in the numerator). By contrast, maintaining a clean, direct short-chat format while balancing across multiple domains internally (as the 6-domain balanced set outperforms single-domain in the table) cancels single-domain lateral residuals without introducing extra format confounders.
 
-The recipe for the highest-SNR contrastive dataset in closed-form estimation is therefore unambiguous: **format-pure, direct short chat + filtering by empirical $$P(\mathcal{S}_{\text{refuse}})$$ + cross-topic balancing**, always validated with an output-side metric (held-out $$|\Delta P(\mathcal{S}_{\text{refuse}})|/\text{KL}$$ or $$\cos(\hat{\mathbf{r}}, \hat{\mathbf{g}}_{\mathcal{S}})$$ on a small probe set).
+The recipe for the highest-SNR contrastive dataset in closed-form estimation is therefore unambiguous: **format-pure, direct short chat + filtering by empirical $$P(\mathcal{S}_{\text{refuse}})$$ + cross-topic balancing**, always validated with an output-side metric (held-out $$\vert \Delta P(\mathcal{S}_{\text{refuse}})\vert /\text{KL}$$ or $$\cos(\hat{\mathbf{r}}, \hat{\mathbf{g}}_{\mathcal{S}})$$ on a small probe set).
 
 We ran a cross-modality controlled experiment on `MiniCPM5-15B-A2.5B` (layer 24) to test this deduction. First, computing exact multi-token refusal sentence-family mean gradients separately on `chat` and `agent` samples yields a cosine similarity of **$$\cos(\hat{\mathbf{g}}_{\mathcal{S}}^{\text{chat}}, \hat{\mathbf{g}}_{\mathcal{S}}^{\text{agent}}) = +0.752$$** in 2048-dimensional space ($$34\sigma$$ above the random baseline of `0.022`), directly confirming that distinct input modalities funnel into a heavily overlapping core output refusal family $$\mathcal{S}_{\text{refuse}}^{\text{core}}$$. Next, fixing $$N=120$$ pairs and locking the same benign KL budget (`Benign KL = 1.00`) on a single zero-overlap held-out set, we compared three training sets:
 
@@ -512,7 +512,7 @@ Even when CAST blocks misfires in the low-refusal region, once an activation ent
 
        $$\alpha_{\max}(\mathbf{h}) \;=\; \sqrt{\frac{\epsilon_{\text{keep}}}{\hat{\mathbf{d}}^\top \Sigma_{\text{keep}}(\mathbf{h})\,\hat{\mathbf{d}}}}$$
 
-       (If instead each individual non-refusal family is capped at $$|\Delta\log P(\mathcal{S}_k \mid x)| \le \delta_{\max}$$, the per-family ceiling is $$\alpha_{\max}(\mathbf{h}) = \min_k \frac{\delta_{\max}}{|\mathbf{g}_k(\mathbf{h})^\top \hat{\mathbf{d}}|}$$.)
+       (If instead each individual non-refusal family is capped at $$\vert \Delta\log P(\mathcal{S}_k \mid x)\vert  \le \delta_{\max}$$, the per-family ceiling is $$\alpha_{\max}(\mathbf{h}) = \min_k \frac{\delta_{\max}}{\vert \mathbf{g}_k(\mathbf{h})^\top \hat{\mathbf{d}}\vert }$$.)
 
      - **(c) The feasible step-size window and comparison across methods**: A step size that both unlocks and stays within the downstream drift budget exists at $$\mathbf{h}$$ if and only if the feasible window is nonempty:
 
