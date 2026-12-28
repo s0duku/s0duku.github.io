@@ -28,9 +28,59 @@ layout: default
     {%- endif -%}
   </header>
 
+  <details id="post-toc" class="post-toc-box" open style="display:none;">
+    <summary>{% if page.lang == "zh" %}目录{% else %}Contents{% endif %}</summary>
+    <ul id="post-toc-list" class="post-toc-list"></ul>
+  </details>
+
   <div class="post-content e-content" itemprop="articleBody">
     {{ content }}
   </div>
+
+  <script>
+    (function () {
+      const content = document.querySelector('.post-content');
+      const tocBox = document.getElementById('post-toc');
+      const tocList = document.getElementById('post-toc-list');
+      if (!content || !tocBox || !tocList) return;
+
+      const headings = Array.from(content.querySelectorAll('h2, h3'));
+      if (headings.length < 3) return;
+
+      const links = [];
+      headings.forEach((h, idx) => {
+        if (!h.id) {
+          h.id = 'sec-' + idx;
+        }
+        const li = document.createElement('li');
+        li.className = h.tagName === 'H3' ? 'toc-h3' : 'toc-h2';
+        const a = document.createElement('a');
+        a.href = '#' + h.id;
+        a.textContent = h.textContent.trim();
+        li.appendChild(a);
+        tocList.appendChild(li);
+        links.push({ h, a });
+      });
+
+      tocBox.style.display = 'block';
+      // Collapse by default on mobile/narrow screens so it doesn't push content down
+      if (window.innerWidth < 1360) {
+        tocBox.open = false;
+      }
+
+      // Highlight active heading on scroll
+      const onScroll = () => {
+        const y = window.scrollY + 110;
+        let activeIdx = 0;
+        for (let i = 0; i < links.length; i++) {
+          if (links[i].h.offsetTop <= y) activeIdx = i;
+        }
+        links.forEach((item, i) => item.a.classList.toggle('active', i === activeIdx));
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    })();
+  </script>
 
   {%- if site.disqus.shortname -%}
     {%- include disqus_comments.html -%}

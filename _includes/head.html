@@ -22,7 +22,7 @@
       }
     };
   </script>
-  <script id="MathJax-script" async src="{{ "/assets/js/mathjax-tex-svg.js" | relative_url }}"></script>
+  <script id="MathJax-script" async src="{{ "/assets/js/mathjax-tex-svg.js?v=2" | relative_url }}"></script>
 
   <style>
     /* Wider readable column for technical posts & tables */
@@ -58,6 +58,85 @@
       background: #111827;
       color: #ffffff !important;
       pointer-events: none;
+    }
+    /* Responsive Table of Contents (collapsible on narrow screens, sticky sidebar on wide screens) */
+    .post-toc-box {
+      margin: 14px 0 24px 0;
+      padding: 12px 16px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+    .post-toc-box summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: #111827;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .post-toc-box summary::-webkit-details-marker {
+      display: none;
+    }
+    .post-toc-box summary::after {
+      content: "▾";
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+    .post-toc-box[open] summary::after {
+      content: "▴";
+    }
+    .post-toc-list {
+      list-style: none;
+      margin: 10px 0 0 0;
+      padding: 0;
+    }
+    .post-toc-list li {
+      margin: 4px 0;
+      line-height: 1.4;
+    }
+    .post-toc-list li.toc-h3 {
+      padding-left: 14px;
+      font-size: 0.84rem;
+    }
+    .post-toc-list a {
+      color: #475569 !important;
+      text-decoration: none !important;
+      display: block;
+      padding: 2px 6px;
+      border-left: 2px solid transparent;
+      border-radius: 0 4px 4px 0;
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .post-toc-list a:hover {
+      color: #111827 !important;
+      background: #f1f5f9;
+    }
+    .post-toc-list a.active {
+      color: #111827 !important;
+      font-weight: 600;
+      border-left-color: #2563eb;
+      background: #eff6ff;
+    }
+    @media (min-width: 1360px) {
+      .post-toc-box {
+        position: fixed;
+        top: 84px;
+        right: max(18px, calc((100vw - 880px) / 2 - 265px));
+        width: 235px;
+        max-height: calc(100vh - 115px);
+        overflow-y: auto;
+        margin: 0;
+        padding: 12px 12px;
+        background: rgba(248, 250, 252, 0.96);
+        backdrop-filter: blur(6px);
+        z-index: 40;
+      }
+      .post-toc-box summary::after {
+        display: none;
+      }
     }
     /* Clean scrollable tables & figures */
     .post-content table {
